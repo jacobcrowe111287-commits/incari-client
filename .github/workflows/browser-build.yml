@@ -1,0 +1,37 @@
+name: Veyndral Browser Build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  browser-build:
+    name: Minecraft 26.3 TeaVM Build
+    runs-on: sengi-basic-8-ubuntu-2404
+    timeout-minutes: 120
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v7
+
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26
+
+      - name: Prepare Minecraft 26.3
+        run: ./incari setup
+
+      - name: Prepare assets
+        run: ./incari assets
+
+      - name: Compile browser client
+        run: ./gradlew :app-web:checkDownloadSize -PdownloadSize.noBrotli -Pteavm.release
